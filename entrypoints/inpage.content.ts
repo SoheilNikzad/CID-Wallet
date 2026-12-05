@@ -22,6 +22,7 @@ export default defineContentScript({
     })
 
     const provider = {
+      isOmegaTheta: true,
       isPlainWallet: true,
       // Deprecated MetaMask field that some sites (chainlist.org) still read to tell whether they're connected.
       selectedAddress: null as string | null,
@@ -52,7 +53,7 @@ export default defineContentScript({
       .join('')
     const uuid = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
     const detail = Object.freeze({
-      info: Object.freeze({ uuid, name: 'Plain Wallet', icon, rdns: 'com.github.backmeupplz.plainwallet' }),
+      info: Object.freeze({ uuid, name: 'OmegaTheta (Ω.Θ)', icon, rdns: 'ir.omega.theta' }),
       provider,
     })
     const announce = () => window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail }))
