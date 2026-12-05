@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CID Wallet — soheil.info</title>
+  <meta name="description" content="CID Wallet — Open-source MIT EVM, Dual-Key E2EE Identity & AI-ready Wallet with OmegaPi RPC testing." />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=Vazirmatn:wght@200;300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fff;
+      --surface: #fff;
+      --alt: #f8fafd;
+      --foot: #fff;
+      --fg: #202124;
+      --muted: #5f6368;
+      --line: #dadce0;
+      --tree-divider: #adb3bc;
+      --accent: #1155CC;
+      --link-active: #1155CC;
+      --red: #CC0000;
+      --blue: #1155CC;
+      --yellow: #FFB600;
+      --black: #171717;
+      --ok: #137333;
+      --ok-bg: #e6f4ea;
+      --err: #c5221f;
+      --err-bg: #fce8e6;
+      --warn: #b06000;
+      --warn-bg: #fef7e0;
+      --selected: #eef4fd;
+      --selected-ink: #1155CC;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    html.dark {
+      --bg: #09090b;
+      --surface: #111116;
+      --alt: #16161d;
+      --foot: #09090b;
+      --fg: #f4f4f6;
+      --muted: #9aa0a6;
+      --line: #27272a;
+      --tree-divider: #2e323a;
+      --accent: #38bdf8;
+      --link-active: #73b9ff;
+      --black: #fff;
+      --ok: #81c995;
+      --ok-bg: #0f2918;
+      --err: #f28b82;
+      --err-bg: #2c1414;
+      --warn: #fdd663;
+      --warn-bg: #2b220c;
+      --selected: #18273c;
+      --selected-ink: #9bcbff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: Outfit, sans-serif;
+      font-weight: 300;
+      transition: background-color .22s ease, color .22s ease, border-color .22s ease;
+    }
+    html[dir="rtl"] body { font-family: Vazirmatn, Outfit, sans-serif; }
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { border: 0; background: transparent; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.45; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Header matching soheil.info */
+    header {
+      height: 56px;
+      padding: 4px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 5;
+    }
+    .navside { display: flex; align-items: center; gap: 6px; }
+    .topbtn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      flex: none;
+    }
+    .topbtn:hover { background: var(--alt); color: var(--fg); }
+    .topbtn .icon { width: 21px; height: 21px; }
+    .theme-icon g { transform-origin: 12px 12px; transition: opacity .23s ease, transform .25s ease; }
+    .theme-icon .sun { opacity: 1; transform: rotate(0) scale(1); }
+    .theme-icon .moon { opacity: 0; transform: rotate(-35deg) scale(.65); }
+    html.dark .theme-icon .sun { opacity: 0; transform: rotate(35deg) scale(.65); }
+    html.dark .theme-icon .moon { opacity: 1; transform: rotate(0) scale(1); }
+    .navpill {
+      font-size: 12px;
+      color: var(--accent);
+      padding: 6px 10px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .navpill:hover { background: var(--alt); }
+
+    /* Main container matching soheil.info */
+    main {
+      width: 100%;
+      max-width: 600px;
+      padding: 18px 20px 38px;
+      margin: 0 auto;
+      flex: 1;
+    }
+    .hero { text-align: center; margin-bottom: 22px; }
+    .hero-mark {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
+      display: block;
+    }
+    .wordmark {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      direction: ltr;
+      unicode-bidi: isolate;
+      align-items: baseline;
+      justify-content: center;
+      font-family: Outfit, sans-serif;
+      font-size: clamp(32px, 9vw, 44px);
+      font-weight: 200;
+      line-height: 1.12;
+      letter-spacing: -.025em;
+      margin: 0 0 8px;
+    }
+    .wordmark span:nth-child(4n+1) { color: var(--blue); }
+    .wordmark span:nth-child(4n+2) { color: var(--red); }
+    .wordmark span:nth-child(4n+3) { color: var(--yellow); }
+    .wordmark span:nth-child(4n)   { color: var(--black); }
+    .subtitle {
+      margin: 0 auto 14px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 500px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 400;
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .btn:hover { background: var(--alt); border-color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    html.dark .btn.primary { color: #09090b; font-weight: 500; }
+    .btn.primary:hover { opacity: .9; }
+    .btn:disabled { opacity: .48; cursor: not-allowed; }
+
+    /* Accordion / Directory sections matching soheil.info tree-group */
+    .section-block {
+      border-top: 1px solid var(--tree-divider);
+      padding: 15px 2px;
+    }
+    .section-block:last-of-type { border-bottom: 1px solid var(--tree-divider); }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14.5px;
+      font-weight: 500;
+      margin: 0;
+    }
+    .sec-title .icon { color: var(--accent); width: 18px; height: 18px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: var(--alt);
+      white-space: nowrap;
+    }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+    .badge.err { color: var(--err); background: var(--err-bg); border-color: transparent; }
+    .badge.warn { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    .field-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 8px 0;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 8px 11px;
+      font-size: 12.5px;
+    }
+    .input.ltr, .select.ltr { direction: ltr; font-family: var(--mono); font-size: 12px; }
+    .textarea { min-height: 66px; resize: vertical; line-height: 1.5; }
+    .grow { flex: 1 1 220px; min-width: 0; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .chip {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: var(--surface);
+    }
+    .chip:hover { border-color: var(--accent); color: var(--fg); }
+    .chip.active { background: var(--selected); color: var(--selected-ink); border-color: transparent; font-weight: 500; }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 480px) { .kv-grid { grid-template-columns: 1fr; } }
+    .kv {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: var(--alt);
+      min-width: 0;
+    }
+    .kv-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .kv-val {
+      font-size: 12.5px;
+      font-family: var(--mono);
+      direction: ltr;
+      text-align: left;
+      overflow-wrap: anywhere;
+      font-weight: 400;
+    }
+
+    .codebox {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--alt);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 220px;
+      overflow: auto;
+    }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 6px 0 0; }
+    .steps { margin: 8px 0 0; padding-inline-start: 18px; font-size: 12.5px; color: var(--muted); line-height: 1.75; }
+    .provider-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+    .provider-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 12px;
+    }
+    .provider-card:hover { border-color: var(--accent); background: var(--alt); }
+    .provider-card img { width: 18px; height: 18px; border-radius: 50%; object-fit: contain; }
+
+    /* Footer matching soheil.info */
+    footer {
+      border-top: 1px solid var(--line);
+      background: var(--foot);
+      padding: 11px 14px 14px;
+    }
+    .footerinner {
+      max-width: 600px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: 4px;
+    }
+    .footerpart {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .footerpart a { color: var(--link-active); }
+    .footerpart a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navside">
+      <button class="topbtn" id="themeBtn" aria-label="Toggle theme">
+        <svg class="icon theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <g class="sun"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g>
+          <g class="moon"><path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/></g>
+        </svg>
+      </button>
+      <button class="topbtn" id="langBtn" aria-label="Toggle language">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.5" ry="9"/><path d="M3 12h18M4.9 6.5h14.2M4.9 17.5h14.2"/></svg>
+      </button>
+    </nav>
+    <div class="navside">
+      <a class="navpill" href="https://soheil.info/" dir="ltr">soheil.info ↗</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img class="hero-mark" src="./icon.svg" alt="CID Wallet" />
+      <h1 class="wordmark" dir="ltr" aria-label="CID Wallet">
+        <span>C</span><span>I</span><span>D</span><span>&nbsp;</span><span>W</span><span>a</span><span>l</span><span>l</span><span>e</span><span>t</span>
+      </h1>
+      <p class="subtitle" data-i18n="subtitle">کیف‌پول مستقل و متن‌باز اتریوم با مجوز ام‌آی‌تی، جداسازی دوکلیدی برای رمزنگاری سرتاسری، آماده اتصال به دروازه امگاپای، عامل‌های هوش مصنوعی و کیف سرد تاردی.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="./downloads/CID-Wallet-chrome-mv3.zip" download data-i18n="downloadExt">دانلود افزونه کروم</a>
+        <a class="btn" href="https://github.com/SoheilNikzad/CID-Wallet" target="_blank" rel="noopener noreferrer" data-i18n="repoCore">مخزن هسته</a>
+        <a class="btn" href="https://github.com/SoheilNikzad/OmegaTheta" target="_blank" rel="noopener noreferrer" data-i18n="repoOmega">توزیع امگا تتا (Ω.Θ)</a>
+      </div>
+    </section>
+
+    <!-- 1. Wallet Connection & Live EIP-6963 -->
+    <section class="section-block">
+      <div class="sec-head">
+        <h2 class="sec-title">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3Z"/></svg>
+          <span data-i18n="secWallet">اتصال زنده به افزونه کیف‌پول</span>
+        </h2>
+        <span class="badge" id="walletBadge"><span class="dot"></span><span data-i18n="disconnected">متصل نیست</span></span>
+      </div>
+
+      <div id="discoveredProviders" class="provider-list"></div>
+
+      <div class="field-row">
+        <button class="btn primary" id="connectBtn" data-i18n="connectBtn">اتصال به کیف‌پول</button>
+        <button class="btn" id="signLoginBtn" disabled data-i18n="signLoginBtn">آزمون امضای ورود صفحه‌ای</button>
+      </div>
+
+      <div class="kv-grid">
+        <div class="kv">
+          <div class="kv-label" data-i18n="lblAccount">نشانی متصل‌شده</div>
+          <div class="kv-val" id="valAccount">—</div>
+        </div>
+        <div class="kv">
+          <div class="kv-label" data-i18n="lblWalletChain">شناسه شبکه در کیف‌پول</div>
+          <div class="kv-val" id="valWalletChain">—</div>
+        </div>
+      </div>
+      <div class="codebox" id="loginOut" hidden></div>
+      <p class="note" data-i18n="walletHint">پس از نصب افزونه کروم سی‌آیدی والت، این صفحه آن را به صورت خودکار کشف می‌کند و می‌توانید اتصال و امضای ورود صفحه‌ای را زنده آزمایش کنید.</p>
+    </section>
+
+    <!-- 2. OmegaPi & Testnet RPC Web Service Probe -->
+    <section class="section-block">
+      <div class="sec-head">
+        <h2 class="sec-title">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+          <span data-i18n="secRpc">آزمایشگر زنده دروازه امگاپای و شبکه‌های آزمایشی</span>
+        </h2>
+        <span class="badge" id="rpcBadge"><span class="dot"></span><span data-i18n="idle">آماده آزمون</span></span>
+      </div>
+
+      <div class="chips" id="rpcPresets">
+        <button class="chip active" data-rpc="https://api.rpcnode.ir" data-name="OmegaPi (api.rpcnode.ir)" data-i18n="presetOmega">دروازه امگاپای</button>
+        <button class="chip" data-rpc="https://ethereum-sepolia-rpc.publicnode.com" data-name="Ethereum Sepolia" data-i18n="presetSepolia">شبکه آزمایشی سپولیا</button>
+        <button class="chip" data-rpc="https://rpc-amoy.polygon.technology" data-name="Polygon Amoy" data-i18n="presetAmoy">شبکه آزمایشی پالیگان</button>
+        <button class="chip" data-rpc="http://127.0.0.1:8545" data-name="Local Anvil" data-i18n="presetLocal">گره محلی</button>
+      </div>
+
+      <div class="field-row">
+        <input class="input ltr grow" id="rpcUrlInput" value="https://api.rpcnode.ir" spellcheck="false" autocomplete="off" />
+        <button class="btn primary" id="probeRpcBtn" data-i18n="probeBtn">آزمون زنده</button>
+      </div>
+
+      <div class="kv-grid">
+        <div class="kv">
+          <div class="kv-label" data-i18n="lblChainId">شناسه شبکه</div>
+          <div class="kv-val" id="rpcChainId">—</div>
+        </div>
+        <div class="kv">
+          <div class="kv-label" data-i18n="lblBlock">شماره بلوک لحظه‌ای</div>
+          <div class="kv-val" id="rpcBlock">—</div>
+        </div>
+        <div class="kv">
+          <div class="kv-label" data-i18n="lblLatency">زمان پاسخ</div>
+          <div class="kv-val" id="rpcLatency">—</div>
+        </div>
+        <div class="kv">
+          <div class="kv-label" data-i18n="lblBalance">موجودی نشانی متصل</div>
+          <div class="kv-val" id="rpcBalance">—</div>
+        </div>
+      </div>
+      <div class="codebox" id="rpcLog" hidden></div>
+    </section>
+
+    <!-- 3. Live Dual-Key E2EE Sandbox (omega-e2ee-v1) -->
+    <section class="section-block">
+      <div class="sec-head">
+        <h2 class="sec-title">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span data-i18n="secE2ee">آزمایشگر زنده رمزنگاری سرتاسری دوکلیدی</span>
+        </h2>
+        <span class="badge" id="e2eeBadge"><span class="dot"></span><span data-i18n="localRam">صرفاً در رم مرورگر</span></span>
+      </div>
+
+      <div class="field-row">
+        <input class="input grow" id="docNameInput" value="sample-attestation.txt" />
+      </div>
+      <textarea class="textarea" id="docBodyInput" data-i18n-placeholder="docPlaceholder">پیام آزمایشی رمزنگاری‌شده در سی‌آیدی والت بدون نشت نام فایل یا فراداده.</textarea>
+
+      <div class="field-row">
+        <button class="btn primary" id="encryptBtn" data-i18n="encryptBtn">تولید کلید مستقل و قفل بسته</button>
+        <button class="btn" id="decryptBtn" disabled data-i18n="decryptBtn">رمزگشایی و راستی‌آزمایی</button>
+      </div>
+      <div class="codebox" id="e2eeOut" hidden></div>
+    </section>
+
+    <!-- 4. Chrome Extension Quick Install Guide -->
+    <section class="section-block">
+      <div class="sec-head">
+        <h2 class="sec-title">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span data-i18n="secInstall">راهنمای نصب افزونه کروم</span>
+        </h2>
+        <span class="badge">MV3 · MIT</span>
+      </div>
+      <ol class="steps">
+        <li data-i18n="step1">بسته فشرده افزونه کروم را از دکمه بالای صفحه دانلود و از حالت فشرده خارج کنید.</li>
+        <li data-i18n="step2">در مرورگر کروم یا بریو بخش مدیریت افزونه‌ها را باز کرده و حالت توسعه‌دهنده را روشن کنید.</li>
+        <li data-i18n="step3">گزینه بارگذاری افزونه بازشده را بزنید و پوشه استخراج‌شده را انتخاب کنید، سپس همین صفحه را تازه‌سازی کنید تا افزونه خودکار کشف شود.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footerinner">
+      <div class="footerpart" dir="ltr">
+        <span>© <span id="year"></span> MirSoheil Nikzad · CID Wallet (MIT)</span>
+      </div>
+      <div class="footerpart" dir="ltr">
+        <a href="https://github.com/SoheilNikzad/CID-Wallet" target="_blank" rel="noopener noreferrer">CID-Wallet</a>
+        <span>·</span>
+        <a href="https://github.com/SoheilNikzad/OmegaTheta" target="_blank" rel="noopener noreferrer">OmegaTheta (Ω.Θ)</a>
+        <span>·</span>
+        <a href="https://github.com/backmeupplz/plainwallet" target="_blank" rel="noopener noreferrer">Forked from Plain Wallet</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
